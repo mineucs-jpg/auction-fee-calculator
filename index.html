@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>オークション手数料計算システム</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            transition: transform 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        .result-card {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ddd;
+            transition: border-color 0.3s ease;
+        }
+        input[type="number"]:focus {
+            border-color: #ff6b6b;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="max-w-4xl w-full">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">オークション手数料計算システム</h1>
+            <p class="text-lg text-white/80">各オークションの金額を入力して、手数料をワンクリックで計算しましょう。計算式に基づいた正確な結果を表示します。</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- YBAオークション Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">YBAオークション</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 0.88 → A<br>A × 1.1 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="yba-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="yba-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="yba-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="yba-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- オークネット Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">オークネット</h2>
+                <p class="text-white/70 text-sm mb-4">
+                    計算式:<br>
+                    ・12,500円以下: 入力金額 - 770 → A<br>A × 1.1 → B<br>B - 330 = 最終金額<br>
+                    ・12,501円以上: 入力金額 × 0.97 → A<br>A × 1.1 → B<br>B - 330 = 最終金額
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="auction-net-amount" placeholder="金額を入力 (例: 15000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="auction-net-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="auction-net-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="auction-net-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- エコリング Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">エコリング</h2>
+                <p class="text-white/70 text-sm mb-4">
+                    計算式:<br>
+                    ・10,000円以下: 入力金額 × 1.1 = A<br>A - (550 + 440) = 最終金額<br>
+                    ・10,001円～49,999円: 入力金額 × 1.1 = A<br>A - (1,100 + 440) = 最終金額<br>
+                    ・50,000円以上: 入力金額 × 1.1 = A<br>A - (2,200 + 440) = 最終金額
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="ecoring-amount" placeholder="金額を入力 (例: 2000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="ecoring-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="ecoring-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="ecoring-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- エコトレーディング Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">エコトレーディング</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 0.9 = A<br>A × 1.1 = B<br>B - 440 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="ecotrading-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="ecotrading-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="ecotrading-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="ecotrading-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- ゼロオークション Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">ゼロオークション</h2>
+                <p class="text-white/70 text-sm mb-4">
+                    計算式:<br>
+                    ・10,000円以下: 入力金額 × 0.9 = A<br>A × 1.1 = 最終金額<br>
+                    ・10,001円以上: 入力金額 × 0.95 = A<br>A × 1.1 = 最終金額
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="zero-auction-amount" placeholder="金額を入力 (例: 5000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="zero-auction-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="zero-auction-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="zero-auction-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- スターバイヤーズ Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">スターバイヤーズ</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 1.1 = A<br>A - 1,100 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="star-buyers-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="star-buyers-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="star-buyers-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="star-buyers-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- 箱山大会 Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">箱山大会</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 0.84 = A<br>A × 1.1 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="hakosan-taikai-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="hakosan-taikai-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="hakosan-taikai-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="hakosan-taikai-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- コメ兵オークション Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">コメ兵オークション</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 0.95 = A<br>A × 1.1 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="comehei-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="comehei-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="comehei-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="comehei-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+
+            <!-- ペンギンオークション Section -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold text-white mb-4">ペンギンオークション</h2>
+                <p class="text-white/70 text-sm mb-4">計算式: 入力金額 × 1.02 = A<br>A × 1.1 = 最終金額</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="number" id="penguin-amount" placeholder="金額を入力 (例: 10000)" class="flex-1 px-4 py-3 rounded-lg focus:ring-2 focus:ring-orange-500" min="0">
+                    <button id="penguin-calculate" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold shadow-lg">計算</button>
+                </div>
+                <div id="penguin-result" class="result-card mt-4 p-4 rounded-lg opacity-0 transition-opacity duration-500">
+                    <h3 class="text-white font-semibold text-sm">計算結果</h3>
+                    <p id="penguin-final-amount" class="text-green-200 text-xl font-bold"></p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-8 text-white/60">
+            <p>© 2023 オークション計算システム。金額は参考値としてご利用ください。</p>
+        </footer>
+    </div>
+
+    <script>
+        // YBAオークション計算
+        document.getElementById('yba-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('yba-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 0.88;
+            const finalAmount = Math.round(a * 1.1);
+            document.getElementById('yba-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('yba-result').classList.remove('opacity-0');
+        });
+
+        // オークネット計算 (訂正後)
+        document.getElementById('auction-net-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('auction-net-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            let finalAmount;
+            if (amount <= 12500) {
+                const a = amount - 770;
+                const b = a * 1.1;
+                finalAmount = Math.round(b - 330);
+            } else {
+                const a = amount * 0.97;
+                const b = a * 1.1;
+                finalAmount = Math.round(b - 330);
+            }
+            document.getElementById('auction-net-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('auction-net-result').classList.remove('opacity-0');
+        });
+
+        // エコリング計算
+        document.getElementById('ecoring-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('ecoring-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            let finalAmount;
+            const a = amount * 1.1;
+            if (amount <= 10000) {
+                finalAmount = Math.round(a - (550 + 440));
+            } else if (amount >= 10001 && amount <= 49999) {
+                finalAmount = Math.round(a - (1100 + 440));
+            } else if (amount >= 50000) {
+                finalAmount = Math.round(a - (2200 + 440));
+            }
+            document.getElementById('ecoring-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('ecoring-result').classList.remove('opacity-0');
+        });
+
+        // エコトレーディング計算
+        document.getElementById('ecotrading-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('ecotrading-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 0.9;
+            const b = a * 1.1;
+            const finalAmount = Math.round(b - 440);
+            document.getElementById('ecotrading-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('ecotrading-result').classList.remove('opacity-0');
+        });
+
+        // ゼロオークション計算
+        document.getElementById('zero-auction-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('zero-auction-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            let finalAmount;
+            if (amount <= 10000) {
+                const a = amount * 0.9;
+                finalAmount = Math.round(a * 1.1);
+            } else {
+                const a = amount * 0.95;
+                finalAmount = Math.round(a * 1.1);
+            }
+            document.getElementById('zero-auction-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('zero-auction-result').classList.remove('opacity-0');
+        });
+
+        // スターバイヤーズ計算
+        document.getElementById('star-buyers-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('star-buyers-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 1.1;
+            const finalAmount = Math.round(a - 1100);
+            document.getElementById('star-buyers-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('star-buyers-result').classList.remove('opacity-0');
+        });
+
+        // 箱山大会計算
+        document.getElementById('hakosan-taikai-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('hakosan-taikai-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 0.84;
+            const finalAmount = Math.round(a * 1.1);
+            document.getElementById('hakosan-taikai-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('hakosan-taikai-result').classList.remove('opacity-0');
+        });
+
+        // コメ兵オークション計算
+        document.getElementById('comehei-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('comehei-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 0.95;
+            const finalAmount = Math.round(a * 1.1);
+            document.getElementById('comehei-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('comehei-result').classList.remove('opacity-0');
+        });
+
+        // ペンギンオークション計算
+        document.getElementById('penguin-calculate').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('penguin-amount').value);
+            if (isNaN(amount) || amount < 0) {
+                alert('有効な金額を入力してください。');
+                return;
+            }
+            const a = amount * 1.02;
+            const finalAmount = Math.round(a * 1.1);
+            document.getElementById('penguin-final-amount').textContent = '最終金額: ¥' + finalAmount.toLocaleString();
+            document.getElementById('penguin-result').classList.remove('opacity-0');
+        });
+
+        // Enterキーでの計算を追加
+        const inputs = ['yba-amount', 'auction-net-amount', 'ecoring-amount', 'ecotrading-amount', 'zero-auction-amount', 'star-buyers-amount', 'hakosan-taikai-amount', 'comehei-amount', 'penguin-amount'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('keypress', e => {
+                if (e.key === 'Enter') {
+                    document.getElementById(id.replace('-amount', '-calculate')).click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+</content>
+</create_file>
